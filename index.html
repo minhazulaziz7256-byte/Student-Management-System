@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Student Result Management System</title>
+<style>
+:root{--bg:#f2f5f9;--surface:#fff;--ink:#14263a;--muted:#5b6b7c;--line:#d6dde6;--accent:#1b5fc4;--accent-ink:#fff;--bad:#b42318;--good:#13795b;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1722;--surface:#16222f;--ink:#e6edf5;--muted:#93a3b5;--line:#2a3a4c;--accent:#5b9bff;--accent-ink:#0b1623;--bad:#ff8a7a;--good:#52d1a5;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1722;--surface:#16222f;--ink:#e6edf5;--muted:#93a3b5;--line:#2a3a4c;--accent:#5b9bff;--accent-ink:#0b1623;--bad:#ff8a7a;--good:#52d1a5;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Arial,sans-serif}.hero{text-align:center;padding:36px 12px}.hero h2{font-size:28px;margin:0 0 8px}.hero p{color:var(--muted);margin:0 auto 20px;max-width:480px}.hero form{justify-content:center;max-width:420px;margin:auto}.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.feat div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px}.feat b{display:block;margin-bottom:4px}.feat span{color:var(--muted);font-size:14px}
+header{padding:20px 20px 0;max-width:980px;margin:auto}
+h1{font-size:22px;margin:0 0 2px;font-weight:600}
+header p{margin:0;color:var(--muted)}
+nav{display:flex;gap:4px;max-width:980px;margin:16px auto 0;padding:0 20px;overflow-x:auto;border-bottom:1px solid var(--line)}
+nav button{background:none;border:0;border-bottom:3px solid transparent;color:var(--muted);padding:10px 14px;font:inherit;cursor:pointer;white-space:nowrap}
+nav button[aria-selected=true]{color:var(--ink);border-color:var(--accent);font-weight:600}
+main{max-width:980px;margin:auto;padding:20px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:16px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);flex:1;min-width:130px}
+input,select{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+button.btn{font:inherit;padding:8px 16px;border-radius:6px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);cursor:pointer;font-weight:500}
+button.ghost{background:none;color:var(--ink);border-color:var(--line)}
+button.del{background:none;border:0;color:var(--bad);cursor:pointer;font:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:13px;color:var(--muted);font-weight:500}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px}
+.stat b{display:block;font-size:26px;font-weight:600}
+.stat span{color:var(--muted);font-size:13px}
+.msg{min-height:20px;margin-top:8px;font-size:13px}.msg.err{color:var(--bad)}.msg.ok{color:var(--good)}
+.sheet h2{margin:0}.sum{display:flex;gap:24px;flex-wrap:wrap;margin:12px 0}.sum b{font-size:22px;display:block}
+.fail{color:var(--bad);font-weight:600}
+.empty{color:var(--muted);padding:12px 0}
+@media print{nav,header,.noprint{display:none!important}body{background:#fff;color:#000}.panel{border:0}}
+</style>
+</head>
+<body>
+<header><h1>Student Result Management System</h1><p>Manage students and courses, enter marks, and publish result sheets with GPA.</p></header>
+<nav role="tablist" id="tabs"></nav>
+<main id="view"></main>
+<script>
+const KEY="srms-v2";
+const seed={students:[{id:"2101001",name:"Rahim Uddin",dept:"CSE"},{id:"2101002",name:"Nusrat Jahan",dept:"CSE"},{id:"2101003",name:"Tanvir Ahmed",dept:"CSE"},{id:"2101004",name:"Sabbir Hossain",dept:"CSE"},{id:"2101005",name:"Farhana Akter",dept:"CSE"},{id:"2101006",name:"Imran Khan",dept:"CSE"},{id:"2101007",name:"Sumaiya Islam",dept:"CSE"},{id:"2101008",name:"Mehedi Hasan",dept:"CSE"},{id:"2101009",name:"Tasnim Rahman",dept:"CSE"},{id:"2101010",name:"Arif Chowdhury",dept:"CSE"}],
+courses:[{code:"CSE 101",title:"Programming Fundamentals",credit:3},{code:"CSE 205",title:"Data Structures",credit:3},{code:"MAT 111",title:"Calculus",credit:3},{code:"CSE 102",title:"Programming Lab",credit:1.5}],
+results:[["2101001","CSE 101","Spring 2026",86],["2101001","CSE 205","Spring 2026",72],["2101001","MAT 111","Spring 2026",64],["2101001","CSE 102","Spring 2026",91],["2101002","CSE 101","Spring 2026",78],["2101002","CSE 205","Spring 2026",58],["2101002","MAT 111","Spring 2026",38],["2101003","CSE 101","Spring 2026",45],["2101004","CSE 101","Spring 2026",81],["2101004","CSE 205","Spring 2026",77],["2101004","MAT 111","Spring 2026",69],["2101005","CSE 101","Spring 2026",92],["2101005","CSE 205","Spring 2026",88],["2101005","CSE 102","Spring 2026",95],["2101006","CSE 101","Spring 2026",55],["2101006","MAT 111","Spring 2026",47],["2101007","CSE 205","Spring 2026",74],["2101007","MAT 111","Spring 2026",83],["2101007","CSE 102","Spring 2026",79],["2101008","CSE 101","Spring 2026",62],["2101008","CSE 205","Spring 2026",51],["2101009","CSE 101","Spring 2026",70],["2101009","MAT 111","Spring 2026",66],["2101009","CSE 102","Spring 2026",84],["2101010","CSE 205","Spring 2026",41],["2101010","MAT 111","Spring 2026",36]].map(([sid,code,sem,marks])=>({sid,code,sem,marks}))};
+let db;
+try{db=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!db||!db.students)db=JSON.parse(JSON.stringify(seed));
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}}
+const SCALE=[[80,"A+",4],[75,"A",3.75],[70,"A-",3.5],[65,"B+",3.25],[60,"B",3],[55,"B-",2.75],[50,"C+",2.5],[45,"C",2.25],[40,"D",2],[0,"F",0]];
+const grade=m=>{const g=SCALE.find(s=>m>=s[0]);return{letter:g[1],point:g[2]}};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const course=c=>db.courses.find(x=>x.code===c);
+function calc(rows){let cr=0,pts=0;rows.forEach(r=>{const c=course(r.code);if(!c)return;const g=grade(r.marks);cr+=c.credit;pts+=c.credit*g.point});return{cr,gpa:cr?pts/cr:0}}
+const msg=(t,ok)=>{const m=$("#msg");if(m){m.textContent=t;m.className="msg "+(ok?"ok":"err")}};
+const tabs=["Home","Dashboard","Students","Courses","Enter results","Result sheet"];
+let tab=0,sheetId="";
+function render(){
+const vis=tabs.map((t,i)=>i).filter(i=>admin||i===0||i===5);
+if(tab!==6&&!vis.includes(tab))tab=0;
+if(tab===6&&admin)tab=1;
+$("#tabs").innerHTML=vis.map(i=>`<button role="tab" aria-selected="${i===tab}" data-i="${i}">${tabs[i]}</button>`).join("")+(admin?`<button onclick="logout()">Log out</button>`:`<button role="tab" aria-selected="${tab===6}" data-i="6">Admin login</button>`);
+$("#view").innerHTML=[home,dash,students,courses,enter,sheet,loginView][tab]();
+}
+$("#tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b&&b.dataset.i){tab=+b.dataset.i;render()}});
+let admin=false;try{admin=sessionStorage.getItem("srms-admin")==="1"}catch(e){}
+function loginView(){
+return `<div class="panel" style="max-width:380px;margin:20px auto"><h3 style="margin-top:0">Admin login</h3><form onsubmit="doLogin(event)" style="display:grid;gap:12px"><label>Username<input id="lu" autocomplete="username" required></label><label>Password<input id="lp" type="password" autocomplete="current-password" required></label><button class="btn">Log in</button></form><div id="msg" class="msg"></div>`}
+function doLogin(e){e.preventDefault();if($("#lu").value.trim()==="admin"&&$("#lp").value==="admin123"){admin=true;try{sessionStorage.setItem("srms-admin","1")}catch(x){}tab=1;render()}else msg("Incorrect username or password.")}
+function logout(){admin=false;try{sessionStorage.removeItem("srms-admin")}catch(x){}tab=0;render()}
+function home(){
+return `<div class="hero"><h2>Check your exam result</h2><p>Enter your student ID to see your marks, grades, GPA and CGPA.</p><form class="row" onsubmit="quick(event)"><label>Student ID<input id="qid" placeholder="e.g. 2101001" required></label><button class="btn">View result</button></form></div>
+<div class="feat"><div><b>Students and courses</b><span>Keep student records and course lists in one place.</span></div><div><b>Result entry</b><span>Enter marks per course and semester. Grades are calculated automatically.</span></div><div><b>Printable result sheets</b><span>GPA for each semester and overall CGPA, ready to print.</span></div></div>`}
+function quick(e){e.preventDefault();sheetId=$("#qid").value.trim();tab=5;render()}
+function dash(){
+const ids=[...new Set(db.results.map(r=>r.sid))];
+const pass=db.results.filter(r=>r.marks>=40).length;
+const rate=db.results.length?Math.round(pass/db.results.length*100):0;
+const ranked=db.students.map(s=>({s,g:calc(db.results.filter(r=>r.sid===s.id))})).filter(x=>x.g.cr).sort((a,b)=>b.g.gpa-a.g.gpa);
+return `<div class="stats"><div class="stat"><b>${db.students.length}</b><span>Students</span></div><div class="stat"><b>${db.courses.length}</b><span>Courses</span></div><div class="stat"><b>${db.results.length}</b><span>Results entered</span></div><div class="stat"><b>${rate}%</b><span>Course pass rate</span></div></div>
+<div class="panel"><h3 style="margin-top:0">Top students by GPA</h3>${ranked.length?`<div class="tw"><table><tr><th>Rank</th><th>ID</th><th>Name</th><th>GPA</th></tr>${ranked.slice(0,5).map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.s.id)}</td><td>${esc(x.s.name)}</td><td>${x.g.gpa.toFixed(2)}</td></tr>`).join("")}</table></div>`:'<p class="empty">Enter results to see rankings.</p>'}</div>
+<div class="panel noprint"><button class="btn ghost" onclick="resetData()">Reset to sample data</button></div>`}
+function students(){
+return `<div class="panel"><form class="row" onsubmit="addStudent(event)"><label>Student ID<input id="sid" required></label><label>Full name<input id="sname" required></label><label>Department<input id="sdept" value="CSE" required></label><button class="btn">Add student</button></form><div id="msg" class="msg"></div></div>
+<div class="panel tw"><table><tr><th>ID</th><th>Name</th><th>Department</th><th></th></tr>${db.students.map(s=>`<tr><td>${esc(s.id)}</td><td>${esc(s.name)}</td><td>${esc(s.dept)}</td><td><button class="del" onclick="delStudent('${esc(s.id)}')">Delete</button></td></tr>`).join("")||'<tr><td colspan="4" class="empty">No students yet. Add the first one above.</td></tr>'}</table></div>`}
+function addStudent(e){e.preventDefault();const id=$("#sid").value.trim();if(db.students.some(s=>s.id===id))return msg("That student ID already exists.");
+db.students.push({id,name:$("#sname").value.trim(),dept:$("#sdept").value.trim()});save();render();msg("Student added.",1)}
+function delStudent(id){if(!confirm("Delete this student and all their results?"))return;db.students=db.students.filter(s=>s.id!==id);db.results=db.results.filter(r=>r.sid!==id);save();render()}
+function courses(){
+return `<div class="panel"><form class="row" onsubmit="addCourse(event)"><label>Course code<input id="ccode" required></label><label>Title<input id="ctitle" required></label><label>Credits<input id="ccr" type="number" step="0.5" min="0.5" max="6" value="3" required></label><button class="btn">Add course</button></form><div id="msg" class="msg"></div></div>
+<div class="panel tw"><table><tr><th>Code</th><th>Title</th><th>Credits</th><th></th></tr>${db.courses.map(c=>`<tr><td>${esc(c.code)}</td><td>${esc(c.title)}</td><td>${c.credit}</td><td><button class="del" onclick="delCourse('${esc(c.code)}')">Delete</button></td></tr>`).join("")||'<tr><td colspan="4" class="empty">No courses yet. Add the first one above.</td></tr>'}</table></div>`}
+function addCourse(e){e.preventDefault();const code=$("#ccode").value.trim().toUpperCase();if(course(code))return msg("That course code already exists.");
+db.courses.push({code,title:$("#ctitle").value.trim(),credit:+$("#ccr").value});save();render();msg("Course added.",1)}
+function delCourse(c){if(!confirm("Delete this course and its results?"))return;db.courses=db.courses.filter(x=>x.code!==c);db.results=db.results.filter(r=>r.code!==c);save();render()}
+function enter(){
+if(!db.students.length||!db.courses.length)return '<div class="panel empty">Add at least one student and one course before entering results.</div>';
+return `<div class="panel"><form class="row" onsubmit="addResult(event)"><label>Student<select id="rs">${db.students.map(s=>`<option value="${esc(s.id)}">${esc(s.id)} – ${esc(s.name)}</option>`).join("")}</select></label><label>Course<select id="rc">${db.courses.map(c=>`<option value="${esc(c.code)}">${esc(c.code)} – ${esc(c.title)}</option>`).join("")}</select></label><label>Semester<input id="rsem" value="Spring 2026" required></label><label>Marks (0–100)<input id="rm" type="number" min="0" max="100" step="0.5" required></label><button class="btn">Save result</button></form><div id="msg" class="msg"></div></div>
+<div class="panel tw"><table><tr><th>Student</th><th>Course</th><th>Semester</th><th>Marks</th><th>Grade</th><th></th></tr>${db.results.map((r,i)=>{const g=grade(r.marks);return `<tr><td>${esc(r.sid)}</td><td>${esc(r.code)}</td><td>${esc(r.sem)}</td><td>${r.marks}</td><td class="${g.letter==="F"?"fail":""}">${g.letter}</td><td><button class="del" onclick="delResult(${i})">Delete</button></td></tr>`}).join("")||'<tr><td colspan="6" class="empty">No results yet.</td></tr>'}</table></div>`}
+function addResult(e){e.preventDefault();const r={sid:$("#rs").value,code:$("#rc").value,sem:$("#rsem").value.trim(),marks:+$("#rm").value};
+if(r.marks<0||r.marks>100)return msg("Marks must be between 0 and 100.");
+const i=db.results.findIndex(x=>x.sid===r.sid&&x.code===r.code&&x.sem===r.sem);
+if(i>=0)db.results[i]=r;else db.results.push(r);save();render();msg(i>=0?"Result updated.":"Result saved.",1)}
+function delResult(i){db.results.splice(i,1);save();render()}
+function sheet(){
+const s=db.students.find(x=>x.id===sheetId);
+let out=`<div class="panel noprint"><form class="row" onsubmit="findSheet(event)"><label>Student ID<input id="fid" value="${esc(sheetId)}" list="ids" required></label><datalist id="ids">${db.students.map(s=>`<option value="${esc(s.id)}">`).join("")}</datalist><button class="btn">Show result sheet</button></form><div id="msg" class="msg"></div></div>`;
+if(!sheetId)return out+'<p class="empty">Enter a student ID to view their result sheet.</p>';
+if(!s)return out+`<div class="panel empty">No student found with ID ${esc(sheetId)}.</div>`;
+const rows=db.results.filter(r=>r.sid===s.id);
+const sems=[...new Set(rows.map(r=>r.sem))];
+const all=calc(rows);
+out+=`<div class="panel sheet"><h2>${esc(s.name)}</h2><div style="color:var(--muted)">ID ${esc(s.id)} · ${esc(s.dept)}</div><div class="sum"><div><b>${all.cr}</b>Credits attempted</div><div><b>${all.cgpa??all.gpa.toFixed(2)}</b>CGPA</div></div>`;
+if(!rows.length)out+='<p class="empty">No results recorded for this student yet.</p>';
+sems.forEach(sem=>{const rs=rows.filter(r=>r.sem===sem),g=calc(rs);
+out+=`<h3>${esc(sem)} <span style="font-weight:400;color:var(--muted)">GPA ${g.gpa.toFixed(2)}</span></h3><div class="tw"><table><tr><th>Code</th><th>Title</th><th>Credits</th><th>Marks</th><th>Grade</th><th>Point</th></tr>${rs.map(r=>{const c=course(r.code)||{title:"",credit:0},gr=grade(r.marks);return `<tr><td>${esc(r.code)}</td><td>${esc(c.title)}</td><td>${c.credit}</td><td>${r.marks}</td><td class="${gr.letter==="F"?"fail":""}">${gr.letter}</td><td>${gr.point.toFixed(2)}</td></tr>`}).join("")}</table></div>`});
+return out+`<p class="noprint"><button class="btn ghost" onclick="window.print()">Print result sheet</button></p></div>`}
+function findSheet(e){e.preventDefault();sheetId=$("#fid").value.trim();render()}
+function resetData(){if(!confirm("Replace all data with the sample data?"))return;db=JSON.parse(JSON.stringify(seed));save();render()}
+render();
+</script>
+</body>
+</html>
